@@ -44,7 +44,7 @@ class Settings(BaseSettings):
 
     MAX_UPLOAD_MB: int = 10
     RATE_LIMIT_PER_MINUTE: int = 120
-    CORS_ORIGINS: str = "http://localhost:3000,http://localhost:5173,http://127.0.0.1:5173"
+    CORS_ORIGINS: str = "http://localhost:3000,http://localhost:5173,http://127.0.0.1:5173,https://frontend-dun-five-12.vercel.app"
 
     @property
     def backend_dir(self) -> Path:

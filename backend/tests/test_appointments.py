@@ -1,6 +1,6 @@
 def test_appointment_list_and_detail(client, auth_headers):
     rows = client.get("/api/appointments", headers=auth_headers).json()
-    assert len(rows) == 30
+    assert len(rows) == 50
     detail = client.get(f"/api/appointments/{rows[0]['appointment_id']}", headers=auth_headers)
     assert detail.status_code == 200
     assert detail.json()["patient_name"]
