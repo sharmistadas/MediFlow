@@ -1,0 +1,9 @@
+Departments Guide - Publicly Listed Specialties
+
+Publicly listed specialties at Apollo Hospitals Bhubaneswar include Cardiology, Oncology, Neurology, Nephrology and Gastroenterology.
+
+Further specialties include Orthopedics, Urology, Gynecology, Pediatrics and Pulmonology.
+
+Additional departments are Internal Medicine, Emergency Medicine, ENT and Critical Care.
+
+In the MediFlow demo, these departments are stored in the departments SQL table. Department information is used for organising fictional appointments and for answering general chatbot questions. The demo does not publish real doctor schedules, fees or availability.

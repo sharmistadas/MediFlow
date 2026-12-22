@@ -1,8 +1,9 @@
 import { NavLink } from 'react-router-dom';
 import {
   FaCalendarAlt, FaClipboardList, FaComments, FaFileMedical,
-  FaHospital, FaLeaf, FaTachometerAlt, FaUserMd, FaUserTie, FaUsers,
+  FaHospital, FaTachometerAlt, FaUserMd, FaUserTie, FaUsers,
 } from 'react-icons/fa';
+import Logo from './Logo';
 
 const links = [
   { to: '/dashboard', label: 'Dashboard', icon: <FaTachometerAlt />, end: true },
@@ -19,8 +20,7 @@ export default function Sidebar() {
   return (
     <aside className="mf-sidebar">
       <div className="mf-brand">
-        <div className="mf-brand-mark"><FaLeaf /></div>
-        <div className="mf-brand-text">Medi<span>Flow</span></div>
+        <Logo inverse />
       </div>
       <div className="mf-nav-label">Hospital management</div>
       <nav className="mf-nav">

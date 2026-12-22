@@ -89,7 +89,7 @@ img { max-width: 100%; display: block; }
   width: 36px; height: 36px; border-radius: 10px; background: rgba(255,255,255,.16);
   display: grid; place-items: center; color: #DCEDE5; font-size: 1rem;
 }
-.mf-brand span { color: #CBE0D5; font-weight: 600; }
+.mf-brand .mf-logo-copy { color: #fff; }
 .mf-nav { padding: 14px 12px; }
 .mf-nav a {
   display: flex; align-items: center; gap: 12px;
@@ -163,6 +163,50 @@ img { max-width: 100%; display: block; }
 .lp-bar-track { height: 8px; background: #EEF3F0; border-radius: 999px; overflow: hidden; }
 .lp-bar-fill { height: 100%; background: linear-gradient(90deg, var(--sage), var(--teal)); border-radius: 999px; transition: width 250ms ease; }
 
+/* Shared MediFlow identity and quiet healthcare photography */
+.mf-logo { display: inline-flex; align-items: center; gap: 11px; color: var(--forest); line-height: 1.15; }
+.mf-logo-mark { width: 42px; height: 42px; flex: 0 0 42px; border-radius: 13px; display: grid; place-items: center; background: var(--sage); color: #fff; font-size: 1.12rem; box-shadow: 0 5px 14px rgba(49,92,76,.14); }
+.mf-logo-copy { display: grid; gap: 3px; }
+.mf-logo-copy strong { font-size: 1.18rem; font-weight: 750; letter-spacing: -.3px; }
+.mf-logo-copy small { color: var(--muted); font-size: .65rem; font-weight: 500; }
+.mf-logo.inverse { color: #fff; }
+.mf-logo.inverse .mf-logo-mark { background: rgba(255,255,255,.17); color: #fff; box-shadow: none; }
+.mf-logo.inverse .mf-logo-copy small { color: #dceae4; }
+.mf-logo.compact .mf-logo-mark { width: 40px; height: 40px; flex-basis: 40px; }
+.mf-visual-banner { height: 116px; margin: 0 0 24px; border-radius: 18px; overflow: hidden; display: flex; align-items: end; padding: 18px 24px; background: linear-gradient(90deg, rgba(35,72,57,.72), rgba(49,92,76,.1)), var(--banner-image) center 46%/cover, #dce9e1; box-shadow: var(--shadow-sm); }
+.mf-visual-banner span { color: #fff; font-size: 1.2rem; font-weight: 650; text-shadow: 0 1px 8px rgba(20,40,31,.3); }
+.mf-hero-photo { position: absolute; inset: 0; border-radius: 28px; background: linear-gradient(180deg, rgba(238,245,240,.05), rgba(49,92,76,.24)), url('https://images.unsplash.com/photo-1587351021759-3e566b6af7cc?auto=format&fit=crop&w=1100&q=80') center/cover; }
+.lp-hero-visual { min-height: 420px; }
+.lp-visual-card { position: relative; z-index: 1; margin: 86px 0 0 32px; }
+.lp-float { z-index: 2; }
+.lp-department-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 18px; }
+.lp-department-card { overflow: hidden; border-radius: 16px; background: #fff; border: 1px solid var(--line); box-shadow: var(--shadow-sm); }
+.lp-department-card img { display: block; width: 100%; height: 170px; object-fit: cover; }
+.lp-department-card h3 { margin: 0; padding: 15px 17px; color: var(--forest); font-size: 1rem; }
+.mf-login-panel { background: linear-gradient(145deg, rgba(38,78,62,.91), rgba(49,92,76,.75)), url('https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=1200&q=78') center/cover; }
+.lp-footer-grid > div > .lp-brand { margin-bottom: 12px; }
+.lp-footer-grid ul a { display: inline-flex; align-items: center; gap: 8px; }
+.lp-footer-bottom > span:last-child { display: flex; align-items: center; gap: 18px; }
+.lp-footer-bottom a { color: inherit; }
+.lp-footer-bottom .back-top { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,.14); }
+.lp-footer-bottom button { border: 0; padding: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.lp-footer-bottom button:hover { color: var(--forest); }
+.mf-policy-backdrop { position: fixed; z-index: 100; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(24,43,34,.46); }
+.mf-policy-dialog { position: relative; max-width: 560px; width: 100%; padding: 30px; border-radius: 18px; border: 1px solid var(--line); background: var(--warm-white); box-shadow: 0 24px 80px rgba(18,39,29,.25); }
+.mf-policy-dialog h2 { color: var(--forest); font-size: 1.4rem; margin: 0 36px 12px 0; }
+.mf-policy-dialog p { color: var(--muted); line-height: 1.75; margin: 0; }
+.mf-policy-close { position: absolute; top: 14px; right: 16px; border: 0; background: transparent; color: var(--muted); font-size: 1.7rem; line-height: 1; cursor: pointer; }
+@media (max-width: 760px) {
+  .mf-visual-banner { height: 96px; margin-bottom: 18px; padding: 14px 18px; }
+  .mf-visual-banner span { font-size: 1rem; }
+  .lp-department-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .lp-department-card img { height: 130px; }
+  .lp-hero-visual { min-height: 340px; }
+  .lp-visual-card { margin: 74px 0 0 14px; }
+  .lp-footer-bottom { align-items: flex-start; gap: 10px; flex-direction: column; }
+  .lp-footer-bottom > span:last-child { flex-wrap: wrap; gap: 12px; }
+}
+
 /* Status pills */
 .mf-pill { display: inline-flex; align-items: center; padding: 5px 10px; border-radius: 999px; font-size: .74rem; font-weight: 700; text-transform: capitalize; }
 .mf-pill.pending { background: #FBF3E2; color: #8A6725; }
@@ -199,6 +243,7 @@ img { max-width: 100%; display: block; }
   width: 46px; height: 46px; border-radius: 14px; background: var(--mint); color: var(--forest);
   display: grid; place-items: center; font-size: 1.2rem;
 }
+.mf-login-brand .mark { width: auto; height: auto; background: transparent; font-size: inherit; }
 .mf-password-wrap { position: relative; }
 .mf-password-wrap .form-control { padding-right: 44px; }
 .mf-password-toggle {
@@ -407,7 +452,7 @@ img { max-width: 100%; display: block; }
 }
 @media (max-width: 900px) {
   .mf-sidebar { width: 76px; }
-  .mf-brand span, .mf-brand-text, .mf-nav a span.nav-label, .mf-nav-label { display: none; }
+  .mf-brand .mf-logo-copy, .mf-brand-text, .mf-nav a span.nav-label, .mf-nav-label { display: none; }
   .mf-brand { justify-content: center; padding: 20px 10px; }
   .mf-nav a { justify-content: center; padding: 12px; }
   .mf-content { padding: 18px; }

@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import {
-  FaArrowLeft, FaCheckCircle, FaEye, FaEyeSlash, FaLeaf,
+  FaArrowLeft, FaCheckCircle, FaEye, FaEyeSlash,
   FaLock, FaShieldAlt, FaUser,
 } from 'react-icons/fa';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import Alert from '../components/Alert';
 import { errorMessage } from '../services/api';
+import Logo from '../components/Logo';
 
 export default function Login() {
   const { login, isAuthenticated } = useAuth();
@@ -39,10 +40,7 @@ export default function Login() {
       <div className="mf-login-wrap">
         <section className="mf-login-panel">
           <div>
-            <Link className="lp-brand" to="/" style={{ color: '#F7FBF9' }}>
-              <span className="lp-brand-mark" style={{ background: 'rgba(255,255,255,.16)', borderColor: 'rgba(255,255,255,.25)', color: '#fff' }}><FaLeaf /></span>
-              MediFlow
-            </Link>
+            <Link className="lp-brand" to="/"><Logo inverse /></Link>
             <span className="mf-login-kicker"><FaShieldAlt /> Administrator workspace</span>
             <h1>A calmer way to manage hospital operations.</h1>
             <p>Sign in to access patient records, care teams, appointments, documents and the AI enquiry workspace.</p>
@@ -59,7 +57,7 @@ export default function Login() {
 
         <section className="mf-login-card">
           <div className="mf-login-brand">
-            <div className="mark"><FaLeaf /></div>
+            <div className="mark"><Logo compact /></div>
             <div><h2 className="mf-page-title mb-0">Welcome back</h2><span className="mf-subtitle">Sign in to your administrator account</span></div>
           </div>
           <Alert message={error} onClose={() => setError('')} />

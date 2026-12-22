@@ -22,16 +22,17 @@ export default function HeroSection() {
           </div>
         </div>
         <div className="lp-hero-visual">
+          <div className="lp-hero-photo" role="img" aria-label="Modern hospital care team in a bright clinical setting" />
           <div className="lp-visual-card">
             <div className="lp-visual-top">
               <h3>Operations overview</h3>
               <span>Today</span>
             </div>
             <div className="lp-mock-stats">
-              <div className="lp-mock-stat"><div className="label">Appointments</div><div className="value">48</div></div>
-              <div className="lp-mock-stat"><div className="label">Active doctors</div><div className="value">15</div></div>
-              <div className="lp-mock-stat"><div className="label">Patients</div><div className="value">30</div></div>
-              <div className="lp-mock-stat"><div className="label">Departments</div><div className="value">14</div></div>
+              <div className="lp-mock-stat"><div className="label">Appointments</div><div className="value">Track</div></div>
+              <div className="lp-mock-stat"><div className="label">Care teams</div><div className="value">Organize</div></div>
+              <div className="lp-mock-stat"><div className="label">Patient records</div><div className="value">Manage</div></div>
+              <div className="lp-mock-stat"><div className="label">Departments</div><div className="value">Connect</div></div>
             </div>
             <div className="lp-mock-chart">
               <div className="lp-visual-top"><h3>Appointment flow</h3><span>Weekly</span></div>

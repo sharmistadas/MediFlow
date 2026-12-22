@@ -1,0 +1,21 @@
+Patient FAQ - MediFlow Educational Demo
+
+FAQ 1: Where is the hospital? Plot No. 251, Sainik School Road, Unit 15, Gajapati Nagar, Bhubaneswar, Odisha 751005.
+
+FAQ 2: Which departments are available? Cardiology, Oncology, Neurology, Nephrology, Gastroenterology, Orthopedics, Urology, Gynecology, Pediatrics, Pulmonology, Internal Medicine, Emergency Medicine, ENT and Critical Care.
+
+FAQ 3: How can I book an appointment? In this demo, an admin logs in and uses the Book Appointment page. No real appointment is created.
+
+FAQ 4: What documents should I bring? For real hospital visits, verify required documents directly with the hospital. This demo does not provide medical or administrative instructions for real visits.
+
+FAQ 5: What are the contact details? Use the official website https://www.apollohospitals.com/hospitals/apollo-hospitals-bhubaneswar.
+
+FAQ 6: Can the chatbot diagnose conditions? No. MediFlow chatbot provides general information only and never diagnoses, prescribes or recommends treatment.
+
+FAQ 7: Are doctor schedules and fees available here? No. This demo never invents real doctor schedules, fees or availability.
+
+FAQ 8: Is my data real? No, all patient records are fictional demo data.
+
+FAQ 9: Which cities are in the demo data? Bhubaneswar, Cuttack, Puri, Jagatsinghpur, Khordha, Jajpur, Balasore and Angul.
+
+FAQ 10: Who built this? An independent educational project for learning full stack development and AI engineering.

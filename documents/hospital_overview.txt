@@ -1,0 +1,11 @@
+Hospital Overview - Public Reference Information
+
+Apollo Hospitals Bhubaneswar is located at Plot No. 251, Sainik School Road, Unit 15, Gajapati Nagar, Bhubaneswar, Odisha 751005.
+
+Official website: https://www.apollohospitals.com/hospitals/apollo-hospitals-bhubaneswar
+
+This MediFlow project is an independent educational demonstration. It is not an official Apollo Hospitals application and is not affiliated with Apollo Hospitals.
+
+MediFlow is a demo hospital management system built for learning full stack Python, SQL, API development and AI engineering. All patients, appointments and doctor records in the system are fictional demo records created for testing.
+
+The chatbot answers only general hospital information questions. It never provides medical diagnosis, prescriptions or treatment recommendations. For real medical concerns, contact a qualified clinician directly.

@@ -1,0 +1,11 @@
+Appointment Procedure - MediFlow Demo
+
+To book an appointment in this demo system, log in as admin, open Appointments, click Book Appointment, select a fictional patient, doctor, department, date and time, then submit.
+
+The demo system prevents duplicate appointments for the same doctor, date and time using a SQL UNIQUE constraint and a database transaction. This is a technical demonstration of data integrity, not a real hospital booking service.
+
+To cancel an appointment, open the Appointments page, find the record and change its status to cancelled, or delete it if it was created only for testing.
+
+Appointment status values are pending, confirmed, completed and cancelled. All appointment slots in this project are fictional sample slots. No real appointment availability is represented.
+
+The chatbot can explain this demo procedure, but it cannot book, cancel or confirm a real appointment and it never asks for private patient details.

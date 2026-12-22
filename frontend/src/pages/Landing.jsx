@@ -74,6 +74,22 @@ export default function Landing() {
           </div>
         </section>
 
+        <section className="lp-section alt lp-departments" id="departments">
+          <div className="lp-container">
+            <div className="lp-section-head center"><span className="lp-tag">Departments</span><h2>Care areas, clearly connected</h2><p>Explore specialty information in the MediFlow directory. Listed teams are synthetic demonstration records.</p></div>
+            <div className="lp-department-grid">
+              {[
+                ['Cardiology', 'photo-1579684385127-1ef15d508118'], ['Neurology', 'photo-1559757175-0eb30cd8c063'],
+                ['Orthopedics', 'photo-1584515933487-779824d29309'], ['Pediatrics', 'photo-1516627145497-ae6968895b74'],
+                ['Emergency care', 'photo-1519494026892-80bbd2d6fd0d'], ['Care teams', 'photo-1559839734-2b71ea197ec2'],
+              ].map(([name, photo]) => <article key={name} className="lp-department-card">
+                <img loading="lazy" src={`https://images.unsplash.com/${photo}?auto=format&fit=crop&w=700&q=75`} alt={`${name} healthcare`} />
+                <h3>{name}</h3>
+              </article>)}
+            </div>
+          </div>
+        </section>
+
         <section className="lp-section cream" id="features">
           <div className="lp-container lp-why-grid">
             <div>

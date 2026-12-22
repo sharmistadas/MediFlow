@@ -1,0 +1,9 @@
+Facilities Information - MediFlow Demo
+
+General facilities information in this demo includes departments, appointment management and an AI enquiry assistant. For actual hospital facilities, consult the official hospital website.
+
+Emergency Medicine and Critical Care are listed as departments. No real emergency phone numbers, timings or availability are stored in this educational demo.
+
+The RAG pipeline stores document chunks and embeddings in SQLite tables. Similarity is calculated in Python. No external vector database is used.
+
+The chatbot retrieves information from SQL before generating an answer and shows source references. If no relevant information exists, it says so clearly.

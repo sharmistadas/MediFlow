@@ -1,0 +1,32 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - mediflow-data:/app/data
+    environment:
+      APP_NAME: MediFlow
+      DEBUG: "true"
+      SECRET_KEY: change-this-in-production-please-1234567890
+      DB_PATH: data/mediflow.db
+      DOCS_DIR: ../documents
+      SQL_DIR: ../database
+      CORS_ORIGINS: http://localhost:3000,http://localhost:5173,http://127.0.0.1:5173,https://frontend-dun-five-12.vercel.app
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  mediflow-data:
