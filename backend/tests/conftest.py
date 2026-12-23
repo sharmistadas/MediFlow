@@ -1,6 +1,8 @@
-"""Isolated test database for every test function."""
+"""Isolated test database and deterministic offline AI settings for unit tests."""
 from __future__ import annotations
 
+import shutil
+import time
 import uuid
 from pathlib import Path
 
@@ -8,6 +10,24 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.core.config import settings
+from app.core.openai_client import reset_openai_client
+
+
+@pytest.fixture(autouse=True)
+def deterministic_offline_ai():
+    """Keep the default pytest suite fast, free and independent of developer .env.
+
+    Real OpenAI integration tests explicitly opt in via RUN_OPENAI_INTEGRATION=1.
+    """
+    original_key = settings.OPENAI_API_KEY
+    original_provider = settings.EMBEDDING_PROVIDER
+    settings.OPENAI_API_KEY = ""
+    settings.EMBEDDING_PROVIDER = "hash"
+    reset_openai_client()
+    yield
+    settings.OPENAI_API_KEY = original_key
+    settings.EMBEDDING_PROVIDER = original_provider
+    reset_openai_client()
 
 
 @pytest.fixture()
@@ -27,10 +47,15 @@ def client():
     with TestClient(app) as test_client:
         yield test_client
 
-    db_path.unlink(missing_ok=True)
-    for file in uploads.glob("*"):
-        file.unlink(missing_ok=True)
-    uploads.rmdir()
+    # Windows/OneDrive can briefly hold a handle on the directory, so avoid
+    # rmdir() (which raises WinError 5) and clean up tolerantly instead.
+    shutil.rmtree(uploads, ignore_errors=True)
+    for _ in range(5):
+        try:
+            db_path.unlink(missing_ok=True)
+            break
+        except PermissionError:
+            time.sleep(0.05)
 
 
 @pytest.fixture()

@@ -54,6 +54,21 @@ def get_current_admin(token: str = Depends(oauth2_scheme)) -> dict[str, Any]:
     return {"username": username, "role": role, "admin_id": payload.get("admin_id")}
 
 
+def get_current_user_payload(token: str = Depends(oauth2_scheme)) -> dict[str, Any]:
+    payload = decode_access_token(token)
+    if not payload.get("sub") or not payload.get("role"):
+        raise HTTPException(status_code=401, detail="Invalid authentication token")
+    return payload
+
+
+def require_roles(*roles: str):
+    def dep(payload: dict[str, Any] = Depends(get_current_user_payload)) -> dict[str, Any]:
+        if payload.get("role") not in roles:
+            raise HTTPException(status_code=403, detail="You do not have access to this resource")
+        return payload
+    return dep
+
+
 def require_superadmin(admin: dict[str, Any] = Depends(get_current_admin)) -> dict[str, Any]:
     if admin.get("role") != "superadmin":
         raise HTTPException(status_code=403, detail="Superadmin role required")

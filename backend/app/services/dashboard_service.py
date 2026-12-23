@@ -13,6 +13,7 @@ def get_stats(conn: sqlite3.Connection) -> dict:
              (SELECT COUNT(*) FROM appointments) AS total_appointments,
              (SELECT COUNT(*) FROM appointments WHERE appointment_date = date('now')) AS today_appointments,
              (SELECT COUNT(*) FROM appointments WHERE status = 'pending') AS pending_appointments,
+             (SELECT COUNT(*) FROM appointments WHERE status = 'confirmed') AS confirmed_appointments,
              (SELECT COUNT(*) FROM appointments WHERE status = 'completed') AS completed_appointments,
              (SELECT COUNT(*) FROM appointments WHERE status = 'cancelled') AS cancelled_appointments"""
     ).fetchone()

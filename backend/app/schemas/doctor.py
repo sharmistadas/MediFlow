@@ -14,7 +14,7 @@ class DoctorBase(BaseModel):
     contact: str = Field(default="", max_length=80)
     availability_status: str = Field(default="available", pattern="^(available|busy|unavailable)$")
     is_demo: bool = True
-    source_reference: str = Field(default="FICTIONAL DEMO RECORD", max_length=300)
+    source_reference: str = Field(default="Synthetic educational record", max_length=300)
 
 
 class DoctorCreate(DoctorBase):

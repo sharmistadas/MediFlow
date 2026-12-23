@@ -13,7 +13,7 @@ import * as doctorService from '../services/doctorService';
 const empty = {
   full_name: '', department_id: '', qualification: '', experience_years: '0',
   contact: '', availability_status: 'available', is_demo: true,
-  source_reference: 'FICTIONAL DEMO RECORD',
+  source_reference: 'Synthetic educational record',
 };
 
 export default function Doctors() {
@@ -45,17 +45,22 @@ export default function Doctors() {
   const openAdd = () => { setEditing(null); setForm({ ...empty, department_id: departments[0]?.department_id || '' }); setShow(true); };
   const openEdit = (row) => {
     setEditing(row.doctor_id);
-    setForm({ ...empty, ...row, experience_years: String(row.experience_years), is_demo: Boolean(row.is_demo) });
+    setForm({
+      ...empty, ...row,
+      experience_years: row.experience_years == null ? '0' : String(row.experience_years),
+      is_demo: Boolean(row.is_demo),
+    });
     setShow(true);
   };
 
   const save = async (event) => {
     event.preventDefault();
     setBusy(true);
+    const years = Number(form.experience_years);
     const payload = {
       ...form,
       department_id: Number(form.department_id),
-      experience_years: Number(form.experience_years),
+      experience_years: Number.isFinite(years) && years >= 0 ? years : 0,
     };
     try {
       if (editing) await doctorService.updateDoctor(editing, payload);
@@ -89,7 +94,7 @@ export default function Doctors() {
     { key: 'qualification', label: 'Qualification' },
     { key: 'experience_years', label: 'Experience' },
     { key: 'availability_status', label: 'Status', render: (r) => <Badge value={r.availability_status} /> },
-    { key: 'is_demo', label: 'Type', render: (r) => r.is_demo ? <span className="badge bg-warning text-dark">Demo</span> : <span className="badge bg-info">Verified</span> },
+    { key: 'is_demo', label: 'Type', render: (r) => r.is_demo ? <span className="badge bg-warning text-dark">Fictional</span> : <span className="badge bg-info">Verified</span> },
     {
       key: 'actions', label: 'Actions',
       render: (r) => <div className="d-flex gap-2">
@@ -103,7 +108,7 @@ export default function Doctors() {
   return (
     <>
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-        <div><h2 className="mf-page-title">Doctors</h2><p className="mf-subtitle mb-0">Demo doctors are fictional; verified records must be added from official sources</p></div>
+        <div><h2 className="mf-page-title">Doctors</h2><p className="mf-subtitle mb-0">Manage doctor profiles, departments and availability</p></div>
         <button className="btn btn-primary" onClick={openAdd}><FaPlus className="me-2" />Add doctor</button>
       </div>
       <Alert message={error} onClose={() => setError('')} />
@@ -122,13 +127,13 @@ export default function Doctors() {
       </div>
 
       <Modal
-        show={show} title={editing ? 'Edit doctor' : 'Add demo doctor'} onClose={() => setShow(false)}
+        show={show} title={editing ? 'Edit doctor' : 'Add doctor'} onClose={() => setShow(false)}
         footer={<>
-          <button className="btn btn-secondary" onClick={() => setShow(false)}>Cancel</button>
-          <button className="btn btn-primary" onClick={save} disabled={busy}>{busy ? 'Saving...' : 'Save'}</button>
+          <button type="button" className="btn btn-secondary" onClick={() => setShow(false)}>Cancel</button>
+          <button type="submit" form="doctor-form" className="btn btn-primary" disabled={busy}>{busy ? 'Saving...' : 'Save'}</button>
         </>}
       >
-        <form onSubmit={save} className="row g-3">
+        <form id="doctor-form" onSubmit={save} className="row g-3">
           <div className="col-md-6"><label className="form-label">Doctor name</label><input name="full_name" className="form-control" value={form.full_name} onChange={change} required /></div>
           <div className="col-md-6"><label className="form-label">Department</label><select name="department_id" className="form-select" value={form.department_id} onChange={change} required>{departments.map((d) => <option key={d.department_id} value={d.department_id}>{d.name}</option>)}</select></div>
           <div className="col-md-6"><label className="form-label">Qualification</label><input name="qualification" className="form-control" value={form.qualification} onChange={change} /></div>

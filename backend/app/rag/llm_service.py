@@ -5,7 +5,7 @@ from typing import Any
 
 from app.core.config import settings
 from app.core.logging import get_logger
-from app.rag.embedding_service import _openai_client
+from app.core.openai_client import classify_openai_error, get_openai_client
 
 logger = get_logger("mediflow.rag.llm")
 
@@ -59,8 +59,13 @@ def _extractive_answer(question: str, chunks: list[dict[str, Any]]) -> str:
 
 
 def generate_answer(question: str, chunks: list[dict[str, Any]]) -> tuple[str, str]:
-    """Return (answer, mode) where mode is 'openai' or 'extractive'."""
-    client = _openai_client()
+    """Return (answer, mode) where mode is 'openai', 'extractive', or 'guardrail'.
+
+    Real OpenAI answers are generated whenever OpenAI mode is configured. A
+    configured-provider failure raises a user-safe OpenAIServiceError rather
+    than silently returning an extractive answer that could look like AI output.
+    """
+    client = get_openai_client()
     if client is None:
         return _extractive_answer(question, chunks), "extractive"
     if is_medical_question(question):
@@ -82,5 +87,8 @@ def generate_answer(question: str, chunks: list[dict[str, Any]]) -> tuple[str, s
             raise RuntimeError("Empty LLM response")
         return answer, "openai"
     except Exception as exc:
-        logger.warning("OpenAI chat failed (%s); using extractive fallback", exc)
-        return _extractive_answer(question, chunks), "extractive"
+        from app.core.openai_client import OpenAIServiceError
+
+        if isinstance(exc, OpenAIServiceError):
+            raise
+        raise classify_openai_error(exc) from exc

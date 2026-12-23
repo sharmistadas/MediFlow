@@ -14,7 +14,7 @@ export default function Appointments() {
   const location = useLocation();
   const [rows, setRows] = useState([]);
   const [notice, setNotice] = useState(
-    location.state?.booked ? `Demo appointment #${location.state.booked} booked.` : '',
+    location.state?.booked ? `Appointment #${location.state.booked} booked.` : '',
   );
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
@@ -105,7 +105,7 @@ export default function Appointments() {
           <option>pending</option><option>confirmed</option><option>completed</option><option>cancelled</option>
         </select>
       </Modal>
-      <ConfirmDialog show={Boolean(deleteId)} loading={busy} message="Delete this demo appointment?" onCancel={() => setDeleteId(null)} onConfirm={remove} />
+      <ConfirmDialog show={Boolean(deleteId)} loading={busy} message="Delete this appointment?" onCancel={() => setDeleteId(null)} onConfirm={remove} />
     </>
   );
 }

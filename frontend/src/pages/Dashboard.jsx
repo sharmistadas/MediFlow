@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  FaCalendarAlt, FaCheckCircle, FaClock, FaHospital,
+  FaCalendarAlt, FaCalendarCheck, FaCheckCircle, FaClock, FaHospital,
   FaPlus, FaStethoscope, FaTimesCircle, FaUsers,
 } from 'react-icons/fa';
 import Alert from '../components/Alert';
@@ -47,6 +47,7 @@ export default function Dashboard() {
     ['Appointments', stats?.total_appointments, <FaCalendarAlt />, 'cream'],
     ["Today's appointments", stats?.today_appointments, <FaCalendarAlt />, 'teal'],
     ['Pending', stats?.pending_appointments, <FaClock />, 'cream'],
+    ['Confirmed', stats?.confirmed_appointments, <FaCalendarCheck />, 'teal'],
     ['Completed', stats?.completed_appointments, <FaCheckCircle />, 'sage'],
     ['Cancelled', stats?.cancelled_appointments, <FaTimesCircle />, 'forest'],
   ];

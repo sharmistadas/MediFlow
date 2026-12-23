@@ -27,7 +27,7 @@ export default function DoctorDetails() {
     ['Department', doctor.department_name], ['Qualification', doctor.qualification],
     ['Experience', `${doctor.experience_years} years`], ['Contact', doctor.contact],
     ['Availability', <Badge value={doctor.availability_status} />],
-    ['Record type', doctor.is_demo ? 'Fictional demo doctor' : 'Verified record'],
+    ['Record type', doctor.is_demo ? 'Fictional educational record' : 'Verified record'],
     ['Source', doctor.source_reference],
   ];
 
@@ -37,7 +37,7 @@ export default function DoctorDetails() {
         <div><h2 className="mf-page-title">{doctor.full_name}</h2><p className="mf-subtitle mb-0">Doctor profile</p></div>
         <Link to="/doctors" className="btn btn-outline-secondary">Back to doctors</Link>
       </div>
-      {doctor.is_demo && <div className="alert alert-warning">This is a fictional demo doctor. No real schedule, fee or availability is represented.</div>}
+      {doctor.is_demo && <div className="alert alert-warning">This is a Fictional educational record. No real schedule, fee or availability is represented.</div>}
       <Alert message={error} onClose={() => setError('')} />
       <div className="mf-card" style={{ maxWidth: 760 }}>
         <dl className="row mb-0">

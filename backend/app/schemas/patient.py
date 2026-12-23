@@ -14,7 +14,7 @@ class PatientBase(BaseModel):
     age: int = Field(ge=0, le=120)
     gender: str = Field(pattern="^(Male|Female|Other)$")
     phone: str = Field(min_length=7, max_length=20)
-    email: str = Field(min_length=5, max_length=150)
+    email: str = Field(default="", min_length=0, max_length=150)
     address: str = Field(default="", max_length=300)
     city: str = Field(default="Bhubaneswar", max_length=80)
     registration_date: date | None = None
@@ -22,9 +22,12 @@ class PatientBase(BaseModel):
     @field_validator("email")
     @classmethod
     def check_email(cls, value: str) -> str:
+        value = (value or "").strip().lower()
+        if not value:
+            return ""
         if "@" not in value or "." not in value.split("@")[-1]:
             raise ValueError("Enter a valid email address")
-        return value.strip().lower()
+        return value
 
     @field_validator("full_name", "phone", "address", "city")
     @classmethod
@@ -41,9 +44,21 @@ class PatientUpdate(BaseModel):
     age: int | None = Field(default=None, ge=0, le=120)
     gender: str | None = Field(default=None, pattern="^(Male|Female|Other)$")
     phone: str | None = Field(default=None, min_length=7, max_length=20)
-    email: str | None = Field(default=None, min_length=5, max_length=150)
+    email: str | None = Field(default=None, min_length=0, max_length=150)
     address: str | None = Field(default=None, max_length=300)
     city: str | None = Field(default=None, max_length=80)
+
+    @field_validator("email")
+    @classmethod
+    def check_email(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        value = value.strip().lower()
+        if not value:
+            return ""
+        if "@" not in value or "." not in value.split("@")[-1]:
+            raise ValueError("Enter a valid email address")
+        return value
 
 
 class PatientOut(ORMModel):

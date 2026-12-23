@@ -20,7 +20,9 @@ def health(conn: sqlite3.Connection = Depends(get_db)) -> dict:
         "app": settings.APP_NAME,
         "database": "sqlite",
         "database_file": str(settings.db_file),
-        "openai_mode": "enabled" if settings.uses_openai else "offline-fallback",
+        "openai_mode": settings.openai_mode,
+        "openai_key_status": settings.openai_key_status,
+        "openai_config_message": settings.openai_status_message,
         "tables": check_schema(conn),
         "seed": check_seed(conn),
     }

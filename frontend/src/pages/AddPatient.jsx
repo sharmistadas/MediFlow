@@ -34,7 +34,7 @@ export default function AddPatient() {
 
   return (
     <>
-      <div className="mb-4"><h2 className="mf-page-title">Add patient</h2><p className="mf-subtitle mb-0">Create a fictional demo patient record</p></div>
+      <div className="mb-4"><h2 className="mf-page-title">Add patient</h2><p className="mf-subtitle mb-0">Create a new patient record</p></div>
       <Alert message={error} onClose={() => setError('')} />
       <div className="mf-card" style={{ maxWidth: 820 }}>
         <form onSubmit={submit} className="row g-3">

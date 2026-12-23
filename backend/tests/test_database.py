@@ -11,15 +11,15 @@ def test_schema_has_all_tables_and_no_violations(client):
     assert result["integrity_ok"] is True
 
 
-def test_seed_data_counts_and_fictional_labels(client):
+def test_seed_data_counts_and_synthetic_labels(client):
     with get_connection() as conn:
         result = check_seed(conn)
     assert result["patients"] == 30
     assert result["doctors"] == 15
     assert result["departments"] == 14
     assert result["appointments"] == 50
-    assert result["all_patients_are_demo"] is True
-    assert result["fictional_doctors"] == result["doctors"]
+    assert result["has_seed_data"] is True
+    assert result["all_doctors_synthetic"] is True
 
 
 def test_foreign_key_is_enforced(client):

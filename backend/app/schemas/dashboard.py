@@ -11,6 +11,7 @@ class DashboardStats(BaseModel):
     total_appointments: int
     today_appointments: int
     pending_appointments: int
+    confirmed_appointments: int
     completed_appointments: int
     cancelled_appointments: int
     recent_registrations: list[dict]

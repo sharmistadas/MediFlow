@@ -17,7 +17,7 @@ const SUGGESTIONS = [
 
 const WELCOME = {
   role: 'assistant',
-  content: 'Hello! I am the MediFlow enquiry assistant. I answer general hospital questions using the hospital knowledge base. I cannot diagnose, prescribe or recommend treatment. This is an independent educational demo.',
+  content: 'Hello! I am the MediFlow enquiry assistant. I answer general hospital questions using the hospital knowledge base. I cannot diagnose, prescribe or recommend treatment. This is an independent educational project.',
   sources: [],
 };
 
@@ -74,7 +74,7 @@ export default function Chatbot() {
   return (
     <>
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-        <div><h2 className="mf-page-title">AI Patient Enquiry</h2><p className="mf-subtitle mb-0">LLM + RAG over SQL-stored hospital documents</p></div>
+        <div><h2 className="mf-page-title">AI Patient Enquiry</h2><p className="mf-subtitle mb-0">General hospital enquiry assistant powered by SQL-backed document retrieval</p></div>
         <button className="btn btn-outline-danger" onClick={clear}><FaTrash className="me-2" />Clear conversation</button>
       </div>
       <Alert message={error} onClose={() => setError('')} />

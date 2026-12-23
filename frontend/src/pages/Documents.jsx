@@ -85,7 +85,7 @@ export default function Documents() {
   return (
     <>
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-        <div><h2 className="mf-page-title">Documents</h2><p className="mf-subtitle mb-0">PDF / TXT knowledge files indexed into SQL for RAG</p></div>
+        <div><h2 className="mf-page-title">Documents</h2><p className="mf-subtitle mb-0">PDF and TXT knowledge files indexed into SQL for the AI assistant</p></div>
         <label className="btn btn-primary mb-0"><FaFileUpload className="me-2" />{busy ? 'Processing...' : 'Upload document'}
           <input ref={fileRef} type="file" accept=".pdf,.txt" hidden onChange={upload} disabled={busy} />
         </label>

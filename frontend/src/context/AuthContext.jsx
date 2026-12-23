@@ -15,15 +15,18 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(storedUser());
   const [token, setToken] = useState(localStorage.getItem('mediflow_token'));
 
-  const login = async (username, password) => {
-    const result = await authService.login(username, password);
+  const login = async (identifier, password, role = 'admin', rememberMe = false) => {
+    const result = await authService.login(identifier, password, role, rememberMe);
+    const userData = {
+      username: result.username || identifier,
+      role: result.role,
+      full_name: result.full_name,
+      user_id: result.user_id,
+    };
     localStorage.setItem('mediflow_token', result.access_token);
-    localStorage.setItem(
-      'mediflow_user',
-      JSON.stringify({ username, role: result.role, full_name: result.full_name }),
-    );
+    localStorage.setItem('mediflow_user', JSON.stringify(userData));
     setToken(result.access_token);
-    setUser({ username, role: result.role, full_name: result.full_name });
+    setUser(userData);
     return result;
   };
 

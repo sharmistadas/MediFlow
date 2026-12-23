@@ -35,7 +35,7 @@ export default function PatientDetails() {
   return (
     <>
       <div className="d-flex justify-content-between align-items-center mb-4">
-        <div><h2 className="mf-page-title">{patient.full_name}</h2><p className="mf-subtitle mb-0">Fictional demo patient profile</p></div>
+        <div><h2 className="mf-page-title">{patient.full_name}</h2><p className="mf-subtitle mb-0">Patient profile and appointment history</p></div>
         <Link to="/patients" className="btn btn-outline-secondary">Back to patients</Link>
       </div>
       <Alert message={error} onClose={() => setError('')} />
@@ -55,7 +55,7 @@ export default function PatientDetails() {
         </div>
         <div className="col-lg-7">
           <div className="mf-card">
-            <h5 className="fw-bold mb-3">Demo appointments</h5>
+            <h5 className="fw-bold mb-3">Appointment history</h5>
             <DataTable
               keyField="appointment_id"
               columns={[

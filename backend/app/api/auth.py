@@ -1,4 +1,4 @@
-"""Admin authentication routes."""
+"""Authentication routes for all roles."""
 from __future__ import annotations
 
 import sqlite3
@@ -6,9 +6,9 @@ from typing import Any
 
 from fastapi import APIRouter, Depends
 
-from app.core.security import get_current_admin
+from app.core.security import get_current_user_payload
 from app.database.connection import get_db
-from app.schemas.auth import AdminOut, LoginRequest, TokenResponse
+from app.schemas.auth import LoginRequest, TokenResponse
 from app.services import auth_service
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
@@ -19,16 +19,15 @@ def login(payload: LoginRequest, conn: sqlite3.Connection = Depends(get_db)):
     return auth_service.authenticate(conn, payload)
 
 
-@router.get("/me", response_model=AdminOut)
+@router.get("/me")
 def me(
-    admin: dict[str, Any] = Depends(get_current_admin),
+    payload: dict[str, Any] = Depends(get_current_user_payload),
     conn: sqlite3.Connection = Depends(get_db),
 ):
-    return auth_service.get_admin_by_username(conn, admin["username"])
+    return auth_service.get_current_user(conn, payload)
 
 
 @router.post("/logout")
-def logout(admin: dict[str, Any] = Depends(get_current_admin)) -> dict:
-    # JWTs are stateless; the frontend discards the token. A server-side
-    # deny-list can be added here in a production deployment.
-    return {"message": "Logged out", "username": admin["username"]}
+def logout(payload: dict[str, Any] = Depends(get_current_user_payload)) -> dict:
+    # JWTs are stateless; the frontend discards the token.
+    return {"message": "Logged out", "username": payload.get("sub"), "role": payload.get("role")}

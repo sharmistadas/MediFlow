@@ -78,7 +78,7 @@ export default function Departments() {
   return (
     <>
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-        <div><h2 className="mf-page-title">Departments</h2><p className="mf-subtitle mb-0">Publicly listed specialty names used as reference</p></div>
+        <div><h2 className="mf-page-title">Departments</h2><p className="mf-subtitle mb-0">Hospital specialties and department information</p></div>
         <button className="btn btn-primary" onClick={() => { setEditing(null); setForm({ name: '', description: '' }); setShow(true); }}><FaPlus className="me-2" />Add department</button>
       </div>
       <Alert message={error} onClose={() => setError('')} />
@@ -89,10 +89,10 @@ export default function Departments() {
 
       <Modal show={show} title={editing ? 'Edit department' : 'Add department'} onClose={() => setShow(false)}
         footer={<>
-          <button className="btn btn-secondary" onClick={() => setShow(false)}>Cancel</button>
-          <button className="btn btn-primary" onClick={save} disabled={busy}>{busy ? 'Saving...' : 'Save'}</button>
+          <button type="button" className="btn btn-secondary" onClick={() => setShow(false)}>Cancel</button>
+          <button type="submit" form="department-form" className="btn btn-primary" disabled={busy}>{busy ? 'Saving...' : 'Save'}</button>
         </>}>
-        <form onSubmit={save} className="row g-3">
+        <form id="department-form" onSubmit={save} className="row g-3">
           <div className="col-12"><label className="form-label">Name</label><input className="form-control" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required /></div>
           <div className="col-12"><label className="form-label">Description</label><textarea className="form-control" rows="3" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
         </form>

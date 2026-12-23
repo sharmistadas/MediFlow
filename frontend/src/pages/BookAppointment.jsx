@@ -60,19 +60,19 @@ export default function BookAppointment() {
 
   return (
     <>
-      <div className="mb-4"><h2 className="mf-page-title">Book appointment</h2><p className="mf-subtitle mb-0">All slots are fictional; duplicate doctor + date + time is blocked by SQL</p></div>
+      <div className="mb-4"><h2 className="mf-page-title">Book appointment</h2><p className="mf-subtitle mb-0">Select a patient, doctor, date and time. Duplicate slots are prevented by SQL constraints.</p></div>
       <Alert message={error} onClose={() => setError('')} />
       <div className="mf-card" style={{ maxWidth: 840 }}>
         <form onSubmit={submit} className="row g-3">
-          <div className="col-md-6"><label className="form-label">Patient (fictional)</label><select name="patient_id" className="form-select" value={form.patient_id} onChange={change} required>{patients.map((p) => <option key={p.patient_id} value={p.patient_id}>{p.full_name}</option>)}</select></div>
+          <div className="col-md-6"><label className="form-label">Patient</label><select name="patient_id" className="form-select" value={form.patient_id} onChange={change} required>{patients.map((p) => <option key={p.patient_id} value={p.patient_id}>{p.full_name}</option>)}</select></div>
           <div className="col-md-6"><label className="form-label">Department</label><select name="department_id" className="form-select" value={form.department_id} onChange={change} required>{departments.map((d) => <option key={d.department_id} value={d.department_id}>{d.name}</option>)}</select></div>
-          <div className="col-md-6"><label className="form-label">Doctor (demo)</label><select name="doctor_id" className="form-select" value={form.doctor_id} onChange={change} required>{doctors.map((d) => <option key={d.doctor_id} value={d.doctor_id}>{d.full_name}</option>)}</select></div>
+          <div className="col-md-6"><label className="form-label">Doctor</label><select name="doctor_id" className="form-select" value={form.doctor_id} onChange={change} required>{doctors.map((d) => <option key={d.doctor_id} value={d.doctor_id}>{d.full_name}</option>)}</select></div>
           <div className="col-md-3"><label className="form-label">Date</label><input name="appointment_date" type="date" className="form-control" value={form.appointment_date} onChange={change} required /></div>
           <div className="col-md-3"><label className="form-label">Time</label><input name="appointment_time" type="time" className="form-control" value={form.appointment_time} onChange={change} required /></div>
           <div className="col-12"><label className="form-label">Reason</label><textarea name="reason" className="form-control" rows="3" value={form.reason} onChange={change} /></div>
           <div className="col-md-4"><label className="form-label">Initial status</label><select name="status" className="form-select" value={form.status} onChange={change}><option>pending</option><option>confirmed</option></select></div>
           <div className="col-12 mt-3">
-            <button className="btn btn-primary" disabled={busy}>{busy ? 'Booking...' : 'Book demo appointment'}</button>
+            <button className="btn btn-primary" disabled={busy}>{busy ? 'Booking...' : 'Book appointment'}</button>
             <Link to="/appointments" className="btn btn-secondary ms-2">Cancel</Link>
           </div>
         </form>

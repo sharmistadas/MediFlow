@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import {
   FaArrowRight, FaCalendarAlt, FaClipboardCheck, FaHospital,
   FaLeaf, FaMapMarkerAlt, FaRobot, FaShieldAlt, FaUserMd, FaUsers,
@@ -23,6 +24,14 @@ const steps = [
 ];
 
 export default function Landing() {
+  const { hash } = useLocation();
+
+  useEffect(() => {
+    if (hash) {
+      document.getElementById(hash.replace('#', ''))?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [hash]);
+
   return (
     <div className="landing">
       <LandingNavbar />
@@ -47,6 +56,7 @@ export default function Landing() {
               </div>
             </div>
             <div className="lp-about-visual">
+              <img className="lp-photo-block" src="https://images.unsplash.com/photo-1551076805-e1869033e561?auto=format&fit=crop&w=1200&q=80" alt="Healthcare professionals collaborating in a hospital" loading="eager" />
               <div className="lp-visual-top"><h3>Connected workspace</h3><span>One view</span></div>
               {[
                 [<FaUsers />, 'Patient records', 'Searchable and organized'],
@@ -70,23 +80,8 @@ export default function Landing() {
               <h2>Everything your hospital workspace needs</h2>
               <p>Thoughtful tools for the information and workflows that matter most — designed to feel simple from the first screen.</p>
             </div>
+            <div className='lp-photo-strip'><img src='https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=900&q=80' alt='Medical team in a hospital corridor' loading='lazy' /><img src='https://images.unsplash.com/photo-1584515933487-779824d29309?auto=format&fit=crop&w=900&q=80' alt='Nurse caring for a patient' loading='lazy' /><img src='https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=900&q=80' alt='Doctor in a hospital setting' loading='lazy' /></div>
             <ServiceCards />
-          </div>
-        </section>
-
-        <section className="lp-section alt lp-departments" id="departments">
-          <div className="lp-container">
-            <div className="lp-section-head center"><span className="lp-tag">Departments</span><h2>Care areas, clearly connected</h2><p>Explore specialty information in the MediFlow directory. Listed teams are synthetic demonstration records.</p></div>
-            <div className="lp-department-grid">
-              {[
-                ['Cardiology', 'photo-1579684385127-1ef15d508118'], ['Neurology', 'photo-1559757175-0eb30cd8c063'],
-                ['Orthopedics', 'photo-1584515933487-779824d29309'], ['Pediatrics', 'photo-1516627145497-ae6968895b74'],
-                ['Emergency care', 'photo-1519494026892-80bbd2d6fd0d'], ['Care teams', 'photo-1559839734-2b71ea197ec2'],
-              ].map(([name, photo]) => <article key={name} className="lp-department-card">
-                <img loading="lazy" src={`https://images.unsplash.com/${photo}?auto=format&fit=crop&w=700&q=75`} alt={`${name} healthcare`} />
-                <h3>{name}</h3>
-              </article>)}
-            </div>
           </div>
         </section>
 
@@ -183,7 +178,7 @@ export default function Landing() {
                 <h4 className="mb-3">Platform note</h4>
                 <p className="mf-subtitle">MediFlow is an independent educational healthcare-management demonstration. It is not affiliated with Apollo Hospitals. All patients, doctors and appointments in the application are synthetic fictional records created for testing and learning.</p>
                 <div className="lp-notice mt-4">For medical advice, emergencies or real appointments, contact the hospital or a qualified clinician directly through verified channels.</div>
-                <Link className="lp-btn lp-btn-soft mt-4" to="/login">Go to Admin Login</Link>
+                <Link className="lp-btn lp-btn-soft mt-4" to="/login/admin">Go to Admin Login</Link>
               </div>
             </div>
           </div>

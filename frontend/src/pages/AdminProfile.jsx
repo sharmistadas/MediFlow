@@ -51,7 +51,7 @@ export default function AdminProfile() {
               <li>Admin routes require a valid JWT token.</li>
               <li>Roles: admin and superadmin.</li>
               <li>All SQL queries are parameterized.</li>
-              <li>Change the demo password before any real deployment.</li>
+              <li>Use a strong password and keep credentials private in real deployments.</li>
             </ul>
           </div>
         </div>

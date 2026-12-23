@@ -21,7 +21,7 @@ def test_patient_crud(client, auth_headers):
 def test_duplicate_phone_conflict(client, auth_headers):
     payload = {
         "full_name": "Demo Duplicate", "age": 25, "gender": "Male",
-        "phone": "91700000001", "email": "unique.demo@example.com", "city": "Puri",
+        "phone": "9348102001", "email": "unique.demo@example.com", "city": "Puri",
     }
     assert client.post("/api/patients", headers=auth_headers, json=payload).status_code == 409
 

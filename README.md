@@ -48,13 +48,10 @@
 
 ## 1. Project overview
 
-The FastAPI-integrated React application lives in `frontend/`. The repository-root Vite entrypoint loads the same integrated app, so starting Vite from either the repository root or `frontend/` opens the API-backed website. `VITE_API_URL` points to the backend origin (for example, `http://127.0.0.1:8000`); the frontend appends `/api/...` routes. Set the deployed frontend domain in the backend's `CORS_ORIGINS` value.
+MediFlow has three sides:
 
-Fresh databases are seeded with 30 fictional patients, 15 fictional demo doctors, 14 departments and 50 fictional appointments. Existing databases are not automatically cleared or rewritten; the seed scripts add missing IDs without deleting existing records. Public healthcare photography is loaded from Unsplash image URLs.
-
-MediFlow has two sides:
-
-- **Admin side** — manage patients, doctors, departments, appointments, documents and view a SQL-powered dashboard. Admin routes are protected by JWT authentication and role-based authorization.
+- **Public site** — a healthcare landing page (`/`) with Home, About Us, Our Services, Explore Features and Contact Us navigation, plus a dedicated **Explore Features** page (`/explore-features`) with 10 feature cards and role-based login portal selection.
+- **Role-based workspaces** — separate Admin (`/login/admin` → `/dashboard`), Doctor (`/login/doctor` → `/doctor`) and Employee (`/login/employee` → `/employee`) login portals backed by real FastAPI authentication, plus the original Patient portal (`/login` → `/patient`). Each role can only access its own protected routes and APIs.
 - **Patient enquiry side** — an AI chatbot answers general hospital questions using **Retrieval-Augmented Generation (RAG)**. The knowledge base lives in SQL tables, not in a separate vector database.
 
 The chatbot retrieves document chunks stored in SQLite, computes similarity in Python, sends the best chunks as context to an OpenAI chat model, and returns the answer together with **source references**. It refuses to diagnose, prescribe or recommend treatment.
@@ -74,6 +71,12 @@ Reference hospital used for public information:
 5. Build a portfolio project with tests, documentation and deployment instructions.
 
 ## 3. Features
+
+### Public landing page & Explore Features
+Premium dark medical green, mint green, white and light grey healthcare identity with a responsive sticky navbar, healthcare logo, prominent **Explore Features** button, and a dedicated features page with a real healthcare team photo, dark overlay, 10 feature cards with short descriptions and **Learn More** details, followed by the portal selection section.
+
+### Role-based login portals
+`Welcome to MediFlow – Choose Your Login Portal` — three cards (Admin Portal, Doctor Portal, Employee Portal) linking to `/login/admin`, `/login/doctor` and `/login/employee`. Each login accepts a role-specific ID or email plus password, Show/Hide Password and Remember Me (extends JWT lifetime to 14 days). Admin, Doctor and Employee each redirect to their own dashboard; cross-role access is blocked by both React route guards and FastAPI RBAC. The Employee Portal maps to the backend `staff` role, and `/employee/*` routes are aliases of `/staff/*`.
 
 ### Admin dashboard
 Total patients, doctors, departments, appointments, today's appointments, pending / completed / cancelled appointments, recent registrations, recent appointments and status breakdown — all from SQL queries.
@@ -96,8 +99,11 @@ Suggested questions, message bubbles, typing indicator, source references, conve
 ### Document management
 PDF/TXT upload (10 MB limit), text extraction with `pypdf`, sentence-aware chunking, embeddings, SQL storage, processing status, re-indexing and deletion.
 
+### Portal workflows & exports
+Patient registration, appointment booking, doctor availability, scanning schedules, medical report uploads/downloads, emergency request triage, online video consultation links (Jitsi-style join URLs), payments/revenue tracking, notifications, and PDF/DOCX daily, revenue and patient report exports.
+
 ### Security
-bcrypt password hashing, JWT, role-based authorization, parameterized SQL, Pydantic validation, file type/size checks, per-IP rate limiting, CORS allow-list, generic error responses and no secrets in source code.
+bcrypt password hashing, JWT, role-based authorization (admin / doctor / staff / patient), parameterized SQL, Pydantic validation, file type/size checks, per-IP rate limiting, CORS allow-list, role-specific login error messages, Remember Me expiry, generic error responses and no secrets in source code.
 
 ## 4. Technology stack
 
@@ -125,14 +131,16 @@ bcrypt password hashing, JWT, role-based authorization, parameterized SQL, Pydan
  │ FastAPI (:8000)                                               │
  │ CORS | rate limit | validation | error handlers              │
  │ Routers: auth, patients, doctors, departments, appointments,  │
- │          dashboard, chat, documents, health                   │
- │ Services: SQL repositories + auth_service + chat_service     │
+ │          portal, reports_export, dashboard, chat, documents,  │
+ │          health                                              │
+ │ Services: SQL repositories + auth_service + portal_service   │
+ │           + chat_service                                     │
  └──────────────┬──────────────────────────────┬────────────────┘
                 │ parameterized sqlite3        │ RAG pipeline
                 ▼                              ▼
  ┌──────────────────────────┐   ┌────────────────────────────────┐
  │ SQLite mediflow.db       │   │ document_loader -> chunker      │
- │ 9 tables + 2 views       │   │ -> embedding_service            │
+ │ 19 tables + 2 views      │   │ -> embedding_service            │
  │ embeddings stored as JSON│◄──┤ -> vector_store (SQL + cosine)  │
  │ all persistent data here │   │ -> retriever -> llm_service     │
  └──────────────────────────┘   └───────────────┬────────────────┘
@@ -162,12 +170,18 @@ MediFlow/
 │   ├── index.html                 # Vite entry
 │   ├── src/
 │   │   ├── assets/index.css
-│   │   ├── components/{Sidebar,Topbar,DataTable,Modal,Loader,Alert,Badge,ConfirmDialog,SourceList}.jsx
-│   │   ├── pages/{Login,Dashboard,Patients,AddPatient,PatientDetails,Doctors,DoctorDetails,
+│   │   ├── components/{Sidebar,Topbar,DataTable,Modal,Loader,Alert,Badge,ConfirmDialog,SourceList,
+│   │   │              BrandLogo,LandingNavbar,LandingFooter,HeroSection,FeatureCard,FeatureModal,
+│   │   │              PortalCard,PortalLoginLayout}.jsx
+│   │   ├── pages/{Login,AdminLogin,DoctorLogin,EmployeeLogin,ExploreFeatures,
+│   │   │          Dashboard,PatientDashboard,DoctorDashboard,StaffDashboard,
+│   │   │          Patients,AddPatient,PatientDetails,Doctors,DoctorDetails,
 │   │   │          Departments,Appointments,BookAppointment,Chatbot,Documents,AdminProfile}.jsx
+│   │   ├── data/features.jsx
+│   │   ├── config/loginPortals.jsx
 │   │   ├── layouts/MainLayout.jsx
 │   │   ├── services/{api,authService,patientService,doctorService,departmentService,
-│   │   │            appointmentService,chatService,documentService,dashboardService}.js
+│   │   │            appointmentService,chatService,documentService,dashboardService,portalService}.js
 │   │   ├── context/AuthContext.jsx
 │   │   ├── hooks/{useApi,useAuth}.js
 │   │   ├── utils/format.js
@@ -178,18 +192,21 @@ MediFlow/
 │   └── .env.example
 ├── backend/
 │   ├── app/
-│   │   ├── api/{auth,patients,doctors,departments,appointments,dashboard,chat,documents,health}.py
+│   │   ├── api/{auth,patients,doctors,departments,appointments,portal,reports_export,
+│   │   │        dashboard,chat,documents,health}.py
 │   │   ├── core/{config,security,logging}.py
 │   │   ├── database/{connection,schema_check,seed_check}.py
 │   │   ├── schemas/{common,auth,patient,doctor,department,appointment,chat,document,dashboard}.py
 │   │   ├── services/{auth_service,patient_service,doctor_service,department_service,
-│   │   │            appointment_service,dashboard_service,document_service,chat_service}.py
+│   │   │            appointment_service,dashboard_service,document_service,chat_service,
+│   │   │            portal_service}.py
 │   │   ├── models/domain.py
 │   │   ├── rag/{document_loader,text_chunker,embedding_service,vector_store,retriever,
 │   │   │        llm_service,rag_pipeline}.py
 │   │   └── main.py
 │   ├── tests/{conftest,test_auth,test_patients,test_doctors,test_departments,
-│   │          test_appointments,test_database,test_rag,test_llm,test_chat,test_documents}.py
+│   │          test_appointments,test_database,test_rag,test_llm,test_chat,test_documents,
+│   │          test_workflow_integration}.py
 │   ├── scripts/{hash_password,rebuild_index}.py
 │   ├── Dockerfile
 │   ├── pyproject.toml
@@ -229,6 +246,10 @@ MediFlow/
 | `document_chunks` | Chunk text, embedding JSON, source reference |
 | `chat_sessions` | Conversation sessions |
 | `chat_messages` | User/assistant turns with `sources_json` |
+| `staff`, `doctor_accounts`, `patient_accounts` | Login accounts for the Employee, Doctor and Patient portals |
+| `emergency_requests`, `medical_reports`, `scanning_appointments`, `video_consultations` | Portal workflow records |
+| `payments`, `notifications` | Revenue tracking and role notifications |
+| `doctor_availability` | Doctor schedule slots |
 
 ## 8. SQL database design
 
@@ -362,15 +383,52 @@ New-Item -ItemType File -Force -Path "backend\data\mediflow.db"
 
 1. Create an account at https://platform.openai.com/
 2. Create a key at https://platform.openai.com/api-keys
-3. Put the key in `backend/.env`:
+3. Put the key in **`D:\MediFlow\backend\.env`** only (never in frontend code):
 
 ```powershell
-notepad backend\.env
+notepad D:\MediFlow\backend\.env
 ```
 
-Replace `OPENAI_API_KEY=` with `OPENAI_API_KEY=sk-your-real-key`.
+Replace `OPENAI_API_KEY=` with your real key starting with `sk-` (no quotes, no spaces, no `Bearer` prefix).
 
-**Never commit `.env` or paste a key into source code.** Leaving the key empty is fine: the project runs in offline extractive mode.
+**Common mistake:** leaving `PASTE_YOUR_API_KEY_HERE` in `.env` produces
+`openai.AuthenticationError: 401 - Incorrect API key provided: PASTE_YO************HERE`.
+The backend now detects missing, placeholder, and malformed keys and reports
+safe guidance via `/api/ai/status` and `/api/health` without ever printing the key.
+
+**Never commit `.env` or paste a key into source code.** Leaving the key empty is fine: the project runs in documented offline extractive mode. `.env` is already listed in `.gitignore`; `backend/.env.example` contains placeholders only.
+
+### Verify the OpenAI connection
+
+```powershell
+cd D:\MediFlow\backend
+uv run python -m app.cli check-openai
+```
+
+Admin API check (with backend running and a JWT token):
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8010/api/ai/status
+Invoke-RestMethod -Method Post -Headers @{ Authorization = "Bearer $token" } http://127.0.0.1:8010/api/ai/test
+```
+
+When switching from offline hashing embeddings to real OpenAI embeddings, explicitly re-index the hospital knowledge documents once:
+
+```powershell
+uv run python -m app.cli reindex-embeddings
+```
+
+### Troubleshooting authentication / quota / network
+
+| Error | Cause | Fix |
+|---|---|---|
+| 401 `Incorrect API key provided: PASTE_YO...` | Placeholder still in `backend/.env` | Paste the real `sk-...` key and restart backend. |
+| 401 after pasting a real key | Revoked/wrong key or whitespace/quotes | Re-copy from OpenAI dashboard, no quotes/spaces. |
+| 429 rate limit / quota | Billing or RPM limit | Check OpenAI usage/billing; retry later or leave key empty for offline mode. |
+| Timeout / connection error | Network/proxy | Check internet/proxy; retry. |
+| `uses_openai=False` in `/api/ai/status` | Key missing, placeholder, malformed, or `EMBEDDING_PROVIDER=hash` | Fix key/provider and restart backend. |
+
+Real OpenAI calls are never silently disguised as offline answers. When OpenAI is configured and fails, `/api/chat` returns a clear error (502/429/503/504) instead of a fake response.
 
 ## 19. Environment variables
 
@@ -393,8 +451,9 @@ Backend variables are documented in `backend/.env.example`. Important ones:
 | `RAG_THRESHOLD` | Minimum similarity score |
 | `CORS_ORIGINS` | Allowed frontend origins |
 | `RATE_LIMIT_PER_MINUTE` | Per-IP API limit |
+| `REMEMBER_TOKEN_EXPIRE_DAYS` | JWT lifetime when Remember Me is checked (default `14`) |
 
-Frontend: `VITE_API_URL=http://127.0.0.1:8000`.
+Frontend: `VITE_API_URL=http://localhost:8010`.
 
 ## 20. Database creation
 
@@ -443,13 +502,13 @@ npm install
 
 ```powershell
 cd MediFlow\backend
-uv run python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+uv run python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8010
 ```
 
 On most Windows machines `uv run uvicorn app.main:app ...` also works. The `python -m` form avoids local Application Control policies that can block `.exe` entry points.
 
-Health check: open http://localhost:8000/api/health
-API docs: http://localhost:8000/docs
+Health check: open http://localhost:8010/api/health
+API docs: http://localhost:8010/docs
 
 ## 25. Frontend execution
 
@@ -460,10 +519,23 @@ cd MediFlow\frontend
 npm run dev
 ```
 
-Open http://localhost:5173 and log in with:
+Open http://localhost:5173:
 
-- Username: `admin`
-- Password: `admin123`
+- `/` — public landing page; use **Explore Features** in the navbar or button to open `/explore-features`.
+- On `/explore-features`, choose a login portal:
+  - **Admin Portal** → `/login/admin` → `/dashboard`
+  - **Doctor Portal** → `/login/doctor` → `/doctor`
+  - **Employee Portal** → `/login/employee` → `/employee`
+- Patient login remains at `/login` → `/patient`.
+
+Each portal accepts its role-specific ID or email (e.g. `ADM-0001`, `DOC-0001`, `EMP-0001`, `PAT-0001`, usernames or seeded emails) plus password, with Show/Hide Password and Remember Me. Demo seed credentials are documented only here and are never displayed in the UI:
+
+| Portal | ID / username | Email | Password |
+|---|---|---|---|
+| Admin | `admin` / `ADM-0001` | `admin@mediflow.local` | `admin123` |
+| Doctor | `doctor1` / `DOC-0001` | `doctor1@mediflow.local` | `doctor123` |
+| Employee (`staff`) | `staff` / `EMP-0001` | `staff@mediflow.local` | `staff123` |
+| Patient | `PAT-0001` | — | `patient123` |
 
 ## 26. Chatbot testing
 
@@ -490,25 +562,35 @@ Five sample knowledge documents are already present in `documents/` and seeded i
 
 ## 28. API documentation
 
-Swagger UI: http://localhost:8000/docs
-ReDoc: http://localhost:8000/redoc
+Swagger UI: http://localhost:8010/docs
+ReDoc: http://localhost:8010/redoc
 
 | Method | Endpoint | Auth | Description |
 |---|---|---|---|
-| POST | `/api/auth/login` | No | Get JWT |
-| GET | `/api/auth/me` | Yes | Current admin |
+| POST | `/api/auth/login` | No | Get JWT (`username`, `password`, optional `role`, `remember_me`); accepts ID or email for admin/doctor/staff |
+| GET | `/api/auth/me` | Yes | Current user profile |
 | POST | `/api/auth/logout` | Yes | Logout |
 | GET | `/api/health` | No | DB + seed diagnostics |
 | POST/GET | `/api/patients` | Yes | Create / list |
 | GET/PUT/DELETE | `/api/patients/{id}` | Yes | Read / update / delete |
 | GET | `/api/patients/{id}/appointments` | Yes | Patient history |
-| POST/GET | `/api/doctors` | Yes | Create / list |
-| GET/PUT/DELETE | `/api/doctors/{id}` | Yes | Read / update / delete |
-| GET/POST | `/api/departments` | Yes | List / create |
-| GET/PUT/DELETE | `/api/departments/{id}` | Yes | Read / update / delete |
-| GET | `/api/departments/{id}/doctors` | Yes | Department doctors |
-| POST/GET | `/api/appointments` | Yes | Book / list |
-| GET/PUT/DELETE | `/api/appointments/{id}` | Yes | Read / update / delete |
+| POST | `/api/doctors` | Admin | Create |
+| GET | `/api/doctors`, `/api/doctors/{id}` | Admin/Doctor/Staff | Read catalog (read-only for doctor/staff) |
+| PUT/DELETE | `/api/doctors/{id}` | Admin | Update / delete |
+| POST | `/api/departments` | Admin | Create |
+| GET | `/api/departments`, `/api/departments/{id}` | Admin/Doctor/Staff | Read catalog (read-only for doctor/staff) |
+| PUT/DELETE | `/api/departments/{id}` | Admin | Update / delete |
+| GET | `/api/departments/{id}/doctors` | Admin/Doctor/Staff | Department doctors |
+| POST/GET | `/api/appointments` | Admin/Staff | Book / list |
+| GET/PUT/DELETE | `/api/appointments/{id}` | Admin/Staff | Read / update / delete |
+| GET/POST | `/api/portal/admin/staff`, `/api/portal/admin/payments` | Admin | Staff and payment management |
+| GET/POST | `/api/portal/staff/patients`, `/api/portal/staff/scans` | Staff/Admin | Registration and scanning |
+| GET/POST/DELETE | `/api/portal/availability` | Role-scoped | Doctor availability |
+| GET/POST/PATCH | `/api/portal/emergencies` | Role-scoped | Emergency triage |
+| GET/POST | `/api/portal/reports` | Role-scoped | Medical reports and file upload |
+| GET/POST | `/api/portal/video-consultations` | Role-scoped | Online consultation links |
+| GET | `/api/portal/{admin,staff,doctor,patient}/stats` or `/dashboard` | Role-scoped | Portal dashboards and notifications |
+| GET | `/api/reports-export/{daily,revenue,patient/{id}}?format=pdf\|docx` | Role-scoped | PDF/DOCX exports |
 | GET | `/api/dashboard/stats` | Yes | Dashboard aggregates |
 | POST | `/api/chat` | No | Ask the chatbot |
 | GET | `/api/chat/history` | No | Session history |
@@ -550,14 +632,14 @@ WHERE d.processing_status = 'ready';
 |---|---|
 | `uv: command not found` | Close and reopen PowerShell after installing UV. |
 | `npm: command not found` | Reinstall Node.js and restart PowerShell. |
-| Port 8000/5173 in use | Stop the other app or use `--port 8001` / `npm run dev -- --port 5174`. |
+| Port 8010/5173 in use | Stop the other app or use `--port 8001` / `npm run dev -- --port 5174`. |
 | Login 401 | Confirm `admin` / `admin123` and that seed data was applied. |
 | Chat says "I do not have that information" | Upload relevant documents or re-index; check `RAG_THRESHOLD`. |
 | Rollup native binary blocked | Already handled: `package.json` overrides Rollup with `@rollup/wasm-node`. |
 | `pytest` blocked on this machine | Use `uv run python -m pytest`. |
 | Database locked | Close DB Browser or stop a second backend process. |
 | CORS error in browser | Ensure the frontend URL is in `CORS_ORIGINS` and restart backend. |
-| OpenAI errors | Check key or leave it empty to use offline mode. |
+| OpenAI errors | Run `uv run python -m app.cli check-openai`; fix placeholder/401/429 in `backend/.env` or leave key empty for offline mode. |
 
 ## 31. GitHub upload instructions
 
@@ -608,7 +690,7 @@ cd MediFlow
 docker compose up --build
 ```
 
-Frontend: http://localhost:3000, backend: http://localhost:8000.
+Frontend: http://localhost:3000, backend: http://localhost:8010.
 
 ### Production security checklist
 
@@ -642,7 +724,7 @@ cd MediFlow\backend
 uv run python -m pytest -q
 ```
 
-Expected: **42 passed**.
+Expected: **46 passed** (original 40 tests + 4 auth/portal RBAC tests + 2 end-to-end portal workflow smoke tests).
 
 Alternative (works on most systems):
 
@@ -650,7 +732,7 @@ Alternative (works on most systems):
 uv run pytest -q
 ```
 
-Tests cover authentication, patient/doctor/department/appointment CRUD, duplicate slots, SQL foreign keys and cascades, seed labels, SQL retrieval, embeddings, LLM responses, document upload/re-index/delete and the chatbot API including medical guardrails.
+Tests cover authentication (ID/email login, wrong-portal errors, Remember Me expiry, logout), role-based API blocking and read-only catalog boundaries, patient/doctor/department/appointment CRUD, duplicate slots, SQL foreign keys and cascades, seed labels, SQL retrieval, embeddings, LLM responses, document upload/re-index/delete, the chatbot API including medical guardrails, and full portal workflows (registration, appointments, scans, report upload/download, payments, PDF/DOCX exports, emergencies and video consultation links).
 
 ## 35. Development phases
 
@@ -674,6 +756,75 @@ Tests cover authentication, patient/doctor/department/appointment CRUD, duplicat
 18. README
 19. GitHub upload
 20. Deployment
+
+## UI redesign, public landing page & synthetic data (current edition)
+
+### Design & experience
+
+MediFlow uses a premium dark medical green, mint green, white and light grey healthcare identity: soft neutral backgrounds, rounded cards, gentle shadows, hover animations, modern typography and a responsive layout for desktop, tablet and mobile. Icons are provided exclusively by React Icons (no emojis). Real, relevant healthcare photography from Unsplash is used with responsive `srcSet`/`sizes`, careful positioning and dark overlays on the Explore Features hero and login backgrounds.
+
+- **Public landing page** at `/` with a sticky navbar containing the MediFlow healthcare logo, **Home**, **About Us**, **Our Services**, **Explore Features**, **Contact Us** and a prominent **Explore Features** button, plus a collapsible mobile menu, hero, about, services, contact section and footer.
+- **Explore Features page** at `/explore-features` — healthcare team hero photo with dark overlay and 10 feature cards (each with a short description and **Learn More** modal): Patient Management, Doctor Management, Employee Management, Department Management, Appointment Booking, Scanning and Diagnostic Management, Medical Reports, Emergency Management, Online Video Consultation and Hospital Revenue Management.
+- **Login portal selection** at the bottom of `/explore-features` — title `Welcome to MediFlow – Choose Your Login Portal`, subtitle `Access your personalized healthcare workspace securely.` and three role cards (Admin Portal, Doctor Portal, Employee Portal) with exact role-specific descriptions.
+- **Three dedicated login pages** — `/login/admin`, `/login/doctor` and `/login/employee` (each with role ID or email, password, show/hide password, Remember Me, login button, meaningful errors and a role-themed background photo/overlay). Successful login redirects to `/dashboard`, `/doctor` or `/employee`; wrong-portal login is rejected by the API.
+- **Patient portal** at `/login` → `/patient` is preserved alongside the new portals.
+- **Protected dashboards** — Admin (`/dashboard`), Doctor (`/doctor`), Employee (`/employee`, alias of `/staff`) and Patient (`/patient`) with role guards on both frontend and backend. Logout clears the stored token and returns to the appropriate login page.
+
+The footer explicitly states that MediFlow is an independent educational project and is not officially affiliated with Apollo Hospitals.
+
+### Photo credits & licensing
+
+Background and feature photography is loaded from [Unsplash](https://unsplash.com/license) under the [Unsplash License](https://unsplash.com/license) (free for commercial and non-commercial use, no attribution required; credited here as good practice). The following Unsplash photo IDs are used, sized responsively via `images.unsplash.com` query parameters:
+
+- `photo-1631217868264-e5b90bb7e133` — landing / healthcare team
+- `photo-1551076805-e1869033e561` — medical equipment / hospital care
+- `photo-1576091160399-112ba8d25d1d` — employee / clinical workspace
+- `photo-1584515933487-779824d29309` — healthcare team / features hero
+- `photo-1622253692010-333f2da6031d` — doctor / consultation
+- `photo-1556761175-b413da4baf72` — admin / operations team
+- `photo-1579684385127-1ef15d508118` — patient login / hospital care
+
+Photos are decorative illustrations for this educational demo and do not depict real MediFlow staff or patients.
+
+### Synthetic data note
+
+All patient, doctor and appointment transaction records in `database/seed_data.sql` are **synthetic fictional records** generated for educational testing. Names use realistic Indian/Odisha patterns and locations (Bhubaneswar, Cuttack, Jagatsinghpur, Puri, Khordha, Jajpur, Balasore, Angul), but no record represents an actual person. Current seed: **30 patients, 15 fictional doctors, 14 departments, 50 appointments**, five hospital knowledge documents/chunk sets and sample chat history. Doctor records carry `is_demo = 1` internally to mark them as educational data; ordinary UI labels use normal fictional names rather than "Demo Patient"/"Demo Doctor". Hospital address and website are public reference information only — no phone numbers, emails, fees or schedules are invented.
+
+To apply a fresh seed after changing `database/seed_data.sql`:
+
+```powershell
+cd MediFlow\backend
+uv run python -c "from app.core.config import settings; settings.DB_PATH = 'data/mediflow.db'; import sqlite3, pathlib; p = pathlib.Path(settings.db_file); p.unlink(missing_ok=True); from app.database.connection import init_db, seed_db; init_db(); seed_db()"
+```
+
+### AI configuration behaviour
+
+The chatbot is real: it uses FastAPI endpoints, SQL-stored document chunks, Python hybrid retrieval (cosine + lexical scoring) and OpenAI when `OPENAI_API_KEY` is configured. With no key it uses a deterministic offline embedding plus extractive answers; it does not pretend to call a model. The knowledge base contains no private patient records, and the assistant refuses diagnosis/prescription requests.
+
+### Commands (Windows PowerShell)
+
+```powershell
+# Install
+cd MediFlow\backend
+uv sync --extra dev
+cd ..\frontend
+npm install
+
+# Run (two terminals)
+cd MediFlow\backend
+uv run python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8010
+
+cd MediFlow\frontend
+npm run dev
+
+# Test
+cd MediFlow\backend
+uv run python -m pytest -q
+cd ..\frontend
+npm run build
+```
+
+Open http://localhost:5173 for the landing page, http://localhost:8010/docs for Swagger.
 
 ---
 

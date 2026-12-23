@@ -116,11 +116,11 @@ export default function Patients() {
         title={editing ? 'Edit patient' : 'Add new patient'}
         onClose={() => setShowForm(false)}
         footer={<>
-          <button className="btn btn-secondary" onClick={() => setShowForm(false)}>Cancel</button>
-          <button className="btn btn-primary" onClick={save} disabled={busy}>{busy ? 'Saving...' : 'Save patient'}</button>
+          <button type="button" className="btn btn-secondary" onClick={() => setShowForm(false)}>Cancel</button>
+          <button type="submit" form="patient-form" className="btn btn-primary" disabled={busy}>{busy ? 'Saving...' : 'Save patient'}</button>
         </>}
       >
-        <form onSubmit={save} className="row g-3">
+        <form id="patient-form" onSubmit={save} className="row g-3">
           <div className="col-md-6"><label className="form-label">Full name</label><input name="full_name" className="form-control" value={form.full_name} onChange={change} required /></div>
           <div className="col-md-6"><label className="form-label">Age</label><input name="age" type="number" min="0" max="120" className="form-control" value={form.age} onChange={change} required /></div>
           <div className="col-md-6"><label className="form-label">Gender</label><select name="gender" className="form-select" value={form.gender} onChange={change}><option>Male</option><option>Female</option><option>Other</option></select></div>

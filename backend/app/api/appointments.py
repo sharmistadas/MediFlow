@@ -5,13 +5,13 @@ import sqlite3
 
 from fastapi import APIRouter, Depends, Query
 
-from app.core.security import get_current_admin
+from app.core.security import require_roles
 from app.database.connection import get_db
 from app.schemas.appointment import AppointmentCreate, AppointmentOut, AppointmentUpdate
 from app.services import appointment_service
 
 router = APIRouter(
-    prefix="/api/appointments", tags=["appointments"], dependencies=[Depends(get_current_admin)]
+    prefix="/api/appointments", tags=["appointments"], dependencies=[Depends(require_roles('admin','superadmin','staff'))]
 )
 
 

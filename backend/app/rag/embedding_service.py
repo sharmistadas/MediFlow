@@ -12,6 +12,7 @@ from functools import lru_cache
 
 from app.core.config import settings
 from app.core.logging import get_logger
+from app.core.openai_client import classify_openai_error, get_openai_client
 
 logger = get_logger("mediflow.rag.embeddings")
 TOKEN_RE = re.compile(r"[a-z0-9]+")
@@ -22,13 +23,9 @@ STOPWORDS = {
 }
 
 
-@lru_cache(maxsize=1)
 def _openai_client():
-    if not settings.uses_openai:
-        return None
-    from openai import OpenAI
-
-    return OpenAI(api_key=settings.OPENAI_API_KEY, timeout=30.0, max_retries=2)
+    """Compatibility wrapper returning the shared cached OpenAI client."""
+    return get_openai_client()
 
 
 def _hash_embedding(text: str, dimensions: int | None = None) -> list[float]:
@@ -58,16 +55,32 @@ def _hash_embedding(text: str, dimensions: int | None = None) -> list[float]:
 
 
 def embed_texts(texts: list[str]) -> list[list[float]]:
-    """Return one embedding vector per text."""
+    """Return one embedding vector per text.
+
+    Uses real OpenAI embeddings whenever OpenAI mode is configured. When a
+    configured provider fails, raise a user-safe OpenAIServiceError instead of
+    silently substituting a hash vector (which would corrupt a semantic index).
+    Local hashing embeddings are used ONLY in documented offline mode.
+    """
     client = _openai_client()
     if client is not None:
         try:
             response = client.embeddings.create(
                 model=settings.OPENAI_EMBEDDING_MODEL, input=texts
             )
-            return [list(item.embedding) for item in sorted(response.data, key=lambda i: i.index)]
+            vectors = [
+                list(item.embedding)
+                for item in sorted(response.data, key=lambda i: i.index)
+            ]
+            if len(vectors) != len(texts):
+                raise RuntimeError("OpenAI returned an unexpected number of embeddings")
+            return vectors
         except Exception as exc:
-            logger.warning("OpenAI embeddings failed (%s); using local hashing embeddings", exc)
+            from app.core.openai_client import OpenAIServiceError
+
+            if isinstance(exc, OpenAIServiceError):
+                raise
+            raise classify_openai_error(exc) from exc
     return [_hash_embedding(text) for text in texts]
 
 
