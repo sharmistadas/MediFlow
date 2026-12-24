@@ -7,7 +7,7 @@ services:
     name: mediflow-backend
     runtime: python
     rootDir: backend
-    plan: starter
+    plan: free
     buildCommand: "pip install uv && uv sync --no-dev"
     startCommand: "uv run python -m uvicorn app.main:app --host 0.0.0.0 --port $PORT"
     healthCheckPath: /api/health
@@ -44,7 +44,3 @@ services:
     # Persistent disk keeps the SQLite file across deploys and restarts.
     # Render persistent disks require a paid plan (Starter or higher); on the
     # free plan SQLite is ephemeral and demo data is re-seeded on each restart.
-    disk:
-      name: mediflow-data
-      mountPath: /opt/render/project/src/backend/data
-      sizeGB: 1
