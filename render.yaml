@@ -1,0 +1,50 @@
+# Render Blueprint for the MediFlow FastAPI backend.
+# Dashboard: https://dashboard.render.com/blueprints
+# Set rootDirectory to `backend` when creating a Web Service manually, or deploy
+# this Blueprint after replacing CORS_ORIGINS with your real Vercel domain.
+services:
+  - type: web
+    name: mediflow-backend
+    runtime: python
+    rootDir: backend
+    plan: starter
+    buildCommand: "pip install uv && uv sync --no-dev"
+    startCommand: "uv run python -m uvicorn app.main:app --host 0.0.0.0 --port $PORT"
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHONUNBUFFERED
+        value: "1"
+      - key: APP_NAME
+        value: MediFlow
+      - key: DEBUG
+        value: "false"
+      # Render generates a strong random value; do not reuse the local dev secret.
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DB_PATH
+        value: data/mediflow.db
+      - key: UPLOAD_DIR
+        value: uploads
+      # Relative to backend/; Render checks out the full repository.
+      - key: SQL_DIR
+        value: ../database
+      - key: DOCS_DIR
+        value: ../documents
+      - key: EMBEDDING_PROVIDER
+        value: auto
+      - key: RATE_LIMIT_PER_MINUTE
+        value: "120"
+      # Replace with the exact Vercel frontend origin (no trailing slash).
+      - key: CORS_ORIGINS
+        value: https://your-mediflow-frontend.vercel.app
+      # Set to your real sk-... key in the Render dashboard (sync: false = manual secret).
+      # Leave unset to use the documented offline extractive chatbot mode.
+      - key: OPENAI_API_KEY
+        sync: false
+    # Persistent disk keeps the SQLite file across deploys and restarts.
+    # Render persistent disks require a paid plan (Starter or higher); on the
+    # free plan SQLite is ephemeral and demo data is re-seeded on each restart.
+    disk:
+      name: mediflow-data
+      mountPath: /opt/render/project/src/backend/data
+      sizeGB: 1
